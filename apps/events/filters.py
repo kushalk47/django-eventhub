@@ -15,6 +15,6 @@ class EventFilter(django_filters.FilterSet):
         fields = ["status", "organizer", "city"]
 
     @property
-    def qs(self):  # type: ignore[no-untyped-def]
+    def qs(self):
         # max_price joins tiers; avoid duplicate events when several tiers match
         return super().qs.distinct()

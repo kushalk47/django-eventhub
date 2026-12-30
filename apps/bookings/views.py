@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, cast
 
 from django.db.models import QuerySet
 from drf_spectacular.utils import OpenApiParameter, extend_schema
@@ -10,6 +10,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.throttling import BaseThrottle, ScopedRateThrottle
 
+from apps.accounts.models import User
 from apps.accounts.permissions import IsAttendee
 
 from . import services
@@ -42,7 +43,8 @@ class BookingViewSet(
         return throttles
 
     def get_queryset(self) -> QuerySet[Booking]:
-        return Booking.objects.filter(user=self.request.user).select_related("tier", "payment")
+        user = cast(User, self.request.user)
+        return Booking.objects.filter(user=user).select_related("tier", "payment")
 
     @extend_schema(
         request=BookingCreateSerializer,
@@ -65,7 +67,7 @@ class BookingViewSet(
         body = BookingCreateSerializer(data=request.data)
         body.is_valid(raise_exception=True)
         booking, created = services.create_booking(
-            user=request.user,
+            user=cast(User, request.user),
             tier_id=body.validated_data["tier"],
             quantity=body.validated_data["quantity"],
             idempotency_key=key,

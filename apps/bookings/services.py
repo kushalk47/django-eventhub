@@ -10,6 +10,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 from rest_framework.exceptions import NotFound
 
+from apps.accounts.models import User
 from apps.events.models import Event, TicketTier
 from apps.payments.models import Payment
 
@@ -30,10 +31,10 @@ def _replay(existing: Booking, tier_id: int, quantity: int) -> Booking:
 
 def create_booking(
     *,
-    user,
+    user: User,
     tier_id: int,
     quantity: int,
-    idempotency_key: str,  # type: ignore[no-untyped-def]
+    idempotency_key: str,
 ) -> tuple[Booking, bool]:
     """Hold ``quantity`` tickets. Returns ``(booking, created)``; ``created`` is False on replay."""
     existing = Booking.objects.filter(user=user, idempotency_key=idempotency_key).first()
